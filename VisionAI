@@ -1,0 +1,30 @@
+export default async function handler(req, res) {
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  const { prompt, modelVersion } = req.body;
+  
+  // الحصول على المفتاح من إعدادات Vercel السرية
+  const REPLICATE_API_TOKEN = process.env.REPLICATE_API_TOKEN;
+
+  try {
+    const response = await fetch("https://api.replicate.com/v1/predictions", {
+      method: "POST",
+      headers: {
+        "Authorization": `Token ${REPLICATE_API_TOKEN}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        // مثال لموديل Luma Dream Machine
+        version: modelVersion || "dream-machine", 
+        input: { prompt: prompt }
+      }),
+    });
+
+    const data = await response.json();
+    return res.status(200).json(data);
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
+  }
+}
